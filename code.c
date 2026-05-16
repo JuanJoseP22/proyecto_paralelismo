@@ -227,7 +227,105 @@ void gaussian_blur_parallel(Pixel *input,
         }
     }
 }
+/* =========================================================
+   Histograma RGB + CSV
+   ========================================================= */
 
+void compute_histogram(Pixel *img,
+                       int width,
+                       int height) {
+
+    int histR[256] = {0};
+    int histG[256] = {0};
+    int histB[256] = {0};
+
+    #pragma omp parallel
+    {
+        int localR[256] = {0};
+        int localG[256] = {0};
+        int localB[256] = {0};
+
+        #pragma omp for
+
+        for (int i = 0; i < width * height; i++) {
+
+            Pixel p = img[i];
+
+            localR[p.r]++;
+            localG[p.g]++;
+            localB[p.b]++;
+        }
+
+        #pragma omp critical
+        {
+            for (int i = 0; i < 256; i++) {
+
+                histR[i] += localR[i];
+                histG[i] += localG[i];
+                histB[i] += localB[i];
+            }
+        }
+    }
+
+    /*
+     * Guardar CSV
+     */
+
+    FILE *fp = fopen("histogram.csv", "w");
+
+    if (!fp) {
+        perror("Error creando histogram.csv");
+        return;
+    }
+
+    fprintf(fp, "value,R,G,B\n");
+
+    for (int i = 0; i < 256; i++) {
+
+        fprintf(fp,
+                "%d,%d,%d,%d\n",
+                i,
+                histR[i],
+                histG[i],
+                histB[i]);
+    }
+
+    fclose(fp);
+
+    printf("Histograma guardado en histogram.csv\n");
+}
+void histogram_atomic(Pixel *img,
+                      int width,
+                      int height) {
+
+    int histR[256] = {0};
+
+    #pragma omp parallel for
+
+    for (int i = 0; i < width * height; i++) {
+
+        Pixel p = img[i];
+
+        #pragma omp atomic
+        histR[p.r]++;
+    }
+}
+void histogram_critical(Pixel *img,
+                      int width,
+                      int height) {
+
+    int histR[256] = {0};
+
+    #pragma omp parallel for
+
+    for (int i = 0; i < width * height; i++) {
+
+        Pixel p = img[i];
+
+        #pragma omp critical
+        histR[p.r]++;
+    }
+}
 /* =========================================================
    MAIN
    ========================================================= */
@@ -303,6 +401,41 @@ int main() {
              WIDTH,
              HEIGHT);
 
+    start = omp_get_wtime();
+    
+    compute_histogram(
+    blurred,
+    WIDTH,
+    HEIGHT
+    );
+
+    end = omp_get_wtime();
+    printf("Tiempo histograma variables locales: %.3f s\n",
+           end - start);
+
+    start = omp_get_wtime();
+    
+    histogram_atomic(
+    blurred,
+    WIDTH,
+    HEIGHT
+    );
+
+    end = omp_get_wtime();
+    printf("Tiempo histograma atomic: %.3f s\n",
+           end - start);
+
+    start = omp_get_wtime();
+    
+    histogram_critical(
+    blurred,
+    WIDTH,
+    HEIGHT
+    );
+
+    end = omp_get_wtime();
+    printf("Tiempo histograma critical: %.3f s\n",
+           end - start);
     free(image);
     free(blurred);
 
