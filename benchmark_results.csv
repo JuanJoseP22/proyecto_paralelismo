@@ -1,0 +1,14 @@
+Scheduler,Chunk,Tiempo(s)
+static,default,18.053
+dynamic,1,20.887
+dynamic,4,16.122
+dynamic,8,18.783
+dynamic,16,15.782
+dynamic,32,16.516
+dynamic,64,14.554
+guided,1,17.302
+guided,4,17.874
+guided,8,18.021
+guided,16,16.252
+guided,32,17.382
+guided,64,17.892

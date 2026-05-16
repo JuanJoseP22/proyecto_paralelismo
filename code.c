@@ -66,8 +66,7 @@ void generate_mandelbrot_parallel(Pixel *img,
      * Cada hilo procesa distintas filas.
      */
 
-    #pragma omp parallel for schedule(dynamic)
-
+    #pragma omp parallel for schedule(runtime) //cargar scheduler desde variable de entorno
     for (int py = 0; py < height; py++) {
 
         for (int px = 0; px < width; px++) {
