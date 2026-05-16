@@ -186,6 +186,7 @@ void gaussian_blur_parallel(Pixel *input,
             for (int ky = -half;
                  ky <= half;
                  ky++) {
+            #pragma omp simd reduction(+:r,g,b)
 
                 for (int kx = -half;
                      kx <= half;
