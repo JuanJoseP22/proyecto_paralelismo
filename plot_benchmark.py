@@ -42,3 +42,4 @@ plt.xticks(rotation=45)
 # Mostrar
 plt.tight_layout()
 plt.show()
+plt.savefig("benchmark.png", dpi=300)

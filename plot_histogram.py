@@ -8,9 +8,9 @@ df = pd.read_csv("histogram.csv")
 plt.figure(figsize=(12,6))
 
 # Graficar canales
-plt.plot(df["value"], df["R"], label="Red")
-plt.plot(df["value"], df["G"], label="Green")
-plt.plot(df["value"], df["B"], label="Blue")
+plt.plot(df["value"], df["R"], label="Red", color="red")
+plt.plot(df["value"], df["G"], label="Green", color="green")
+plt.plot(df["value"], df["B"], label="Blue", color="blue")
 
 # Configuración
 plt.title("Histograma RGB")
